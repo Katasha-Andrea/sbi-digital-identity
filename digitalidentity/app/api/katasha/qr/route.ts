@@ -5,8 +5,8 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const format = searchParams.get("format") === "svg" ? "svg" : "png";
 
-  // Use the permanent URL, not a temporary Vercel preview
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sbidigitalidentity.com";
+  // Use the live production URL
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sbi-digital-identity.vercel.app";
   const profileUrl = `${baseUrl}/katasha`;
 
   try {
@@ -28,7 +28,9 @@ export async function GET(request: Request) {
         color: { dark: "#171717", light: "#FFFFFF" },
         width: 1024,
       });
-      return new NextResponse(buffer, {
+
+      // FIX: Convert Buffer to Uint8Array to satisfy Vercel's strict BodyInit type
+      return new NextResponse(new Uint8Array(buffer), {
         headers: {
           "Content-Type": "image/png",
           "Content-Disposition": 'attachment; filename="katasha-qr.png"',
